@@ -71,26 +71,9 @@
   "1518537644789993482": "Diablo 4"
  },
  "redo": {
-  "d4": [
-   {
-    "key": "24322563"
-   }
-  ],
-  "poe": [
-   {
-    "key": "improvementstocoreitemdrops"
-   }
-  ],
-  "poe2": [
-   {
-    "key": "happyholidaysgetafreeconquerorsofwraeclastmysterybox"
-   }
-  ],
-  "d3": [
-   {
-    "key": "24322562",
-    "msg": "1587493936048513045"
-   }
-  ]
+  "d4": [],
+  "poe": [],
+  "poe2": [],
+  "d3": []
  }
 }
