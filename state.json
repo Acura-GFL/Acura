@@ -75,5 +75,23 @@
   "poe": [],
   "poe2": [],
   "d3": []
+ },
+ "season": {
+  "d3": {
+   "title": "Season 41: Eternal Conflict",
+   "msg": "1587499386391232634"
+  },
+  "d4": {
+   "title": "Season of Tyrael’s Gambit",
+   "msg": "1587499388027142228"
+  },
+  "poe": {
+   "title": "Covens of Umbra",
+   "msg": "1587499389637632162"
+  },
+  "poe2": {
+   "title": "Conquerors of Wraeclast",
+   "msg": "1587499392200605747"
+  }
  }
 }
