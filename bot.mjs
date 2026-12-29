@@ -1,4 +1,4 @@
-// Chạy: node bot.mjs news | setup | undo | season | ping
+// Chạy: node bot.mjs news | setup | undo | season | ping | readonly
 import fs from 'node:fs';
 import * as L from './lib.mjs';
 const cfg = JSON.parse(fs.readFileSync('config.json', 'utf8'));
@@ -190,6 +190,26 @@ async function setup() {
   }
   console.log('Trang trí xong.');
 }
+// ---------- Kênh chỉ xem ----------
+// Chặn gửi tin, tạo thread và trả lời thread. Chủ server và role Administrator luôn được phép.
+async function readonly() {
+  const g = cfg.guildId, B = (1n << 11n) | (1n << 35n) | (1n << 36n) | (1n << 38n), me = await discord('GET', '/users/@me');
+  for (const [id, game] of Object.entries(cfg.games)) {
+    const ch = game.channelId || state.channels[id];
+    try {
+      const ow = (await discord('GET', `/channels/${ch}`)).permission_overwrites || [];
+      (state.oldPerms ??= {})[ch] ??= ow.map(({ id, type, allow, deny }) => ({ id, type, allow, deny })); save();
+      const put = (o, allow, deny) => discord('PUT', `/channels/${ch}/permissions/${o.id}`, { type: o.type, allow: String(allow), deny: String(deny) });
+      const mine = ow.find(o => o.id === me.id) || { id: me.id, type: 1, allow: '0', deny: '0' };
+      await put(mine, BigInt(mine.allow) | 19456n, BigInt(mine.deny) & ~19456n);
+      const all = ow.find(o => o.id === g) || { id: g, type: 0, allow: '0', deny: '0' };
+      await put(all, BigInt(all.allow) & ~B, BigInt(all.deny) | B);
+      for (const o of ow) if (o.id !== g && o.id !== me.id && BigInt(o.allow) & B) await put(o, BigInt(o.allow) & ~B, BigInt(o.deny));
+      console.log(`::notice::${game.name}: đã chuyển sang chỉ xem.`);
+    } catch (e) { console.log(`::error::${game.name}: chưa khóa được. ${e.message}`); process.exitCode = 1; }
+  }
+}
+
 // ---------- Bài mùa mới (mua-moi.json) ----------
 const readPosts = () => JSON.parse(fs.readFileSync('mua-moi.json', 'utf8'));
 async function season() {
@@ -238,4 +258,4 @@ async function checkSecrets() {
 const bad = await checkSecrets();
 if (bad) { console.log('::error::' + bad); process.exit(1); }
 if (!GEM) warn('Chưa có GEMINI_API_KEY: bản tin sẽ là trích đoạn tiếng Anh.');
-try { await ({ news, setup, undo, season, ping })[process.argv[2]](); } catch (e) { console.log('::error::' + e.message); process.exitCode = 1; } finally { save(); }
+try { await ({ news, setup, undo, season, ping, readonly })[process.argv[2]](); } catch (e) { console.log('::error::' + e.message); process.exitCode = 1; } finally { save(); }

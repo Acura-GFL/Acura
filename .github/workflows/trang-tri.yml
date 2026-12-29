@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       viec:
-        description: setup = trang trí, undo = trả lại tên danh mục cũ
+        description: setup = trang trí, undo = trả lại tên danh mục cũ, readonly = khóa 4 kênh chỉ xem
         type: choice
-        options: [setup, undo]
+        options: [setup, undo, readonly]
         default: setup
 permissions:
   contents: write
