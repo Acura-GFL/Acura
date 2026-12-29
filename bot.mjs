@@ -162,9 +162,10 @@ async function news() {
 }
 
 // ---------- Trang trí ----------
-const THEME = { 'community': '🔥 TRISTRAM • LỬA TRẠI', 'diablo 3': '⚔️ DIABLO III • NEPHALEM', 'diablo 4': '🩸 DIABLO IV • SANCTUARY' };
+const THEME = { 'community': '🔥 TRISTRAM • LỬA TRẠI', 'diablo 3': '👹 Diablo 3', 'diablo 4': '🩸 Diablo 4' };
+const BOT = { name: 'Acura-GFL', color: 'E6192E' };
 const ROLES = [['Nephalem', 'FF7A18'], ['Wanderer', 'C8102E'], ['Exile', 'D9A441']];
-const POE = '💀 PATH OF EXILE • WRAECLAST';
+const POE = '💀 Path of Exile';
 async function setup() {
   const g = cfg.guildId;
   await emojis(true); console.log('Icon: xong.');
@@ -173,11 +174,21 @@ async function setup() {
   for (const c of ch.filter(c => c.type === 4 && THEME[c.name.trim().toLowerCase()])) {
     const name = THEME[c.name.trim().toLowerCase()];
     state.oldNames[c.id] ??= c.name; save();
-    try { await discord('PATCH', `/channels/${c.id}`, { name }); console.log(`Đổi tên danh mục: ${c.name} → ${name}`); } catch (e) { warn(`Không đổi được "${c.name}": ${e.message}`); }
+    try { await discord('PATCH', `/channels/${c.id}`, { name }); console.log(`::notice::Đổi tên danh mục: ${c.name} → ${name}`); } catch (e) { warn(`Không đổi được "${c.name}": ${e.message}`); }
   }
   const roles = await discord('GET', `/guilds/${g}/roles`);
   for (const [name, color] of ROLES) if (!roles.some(r => r.name === name)) { await discord('POST', `/guilds/${g}/roles`, { name, colors: { primary_color: parseInt(color, 16) }, color: parseInt(color, 16), permissions: '0', hoist: false, mentionable: false }); console.log('Tạo role: ' + name); }
-  let cat = ch.find(c => c.type === 4 && c.name === POE) || await discord('POST', `/guilds/${g}/channels`, { name: POE, type: 4 });
+  const step = async (label, fn) => { try { await fn(); console.log('::notice::' + label + ': xong.'); } catch (e) { warn(`${label}: chưa làm được. ${e.message}`); } };
+  if (me.username !== BOT.name) await step('Đổi tên bot thành ' + BOT.name, () => discord('PATCH', '/users/@me', { username: BOT.name }));
+  await step('Biệt danh bot', () => discord('PATCH', `/guilds/${g}/members/@me`, { nick: BOT.name }));
+  // Role riêng của bot không có màu, nên màu của role này sẽ hiện trên tên bot.
+  await step('Tên bot màu đỏ', async () => {
+    const c = parseInt(BOT.color, 16), red = roles.find(r => r.name === BOT.name && !r.managed) || await discord('POST', `/guilds/${g}/roles`, { name: BOT.name, colors: { primary_color: c }, color: c, permissions: '0', hoist: false, mentionable: false });
+    await discord('PUT', `/guilds/${g}/members/${me.id}/roles/${red.id}`);
+  });
+  let cat = ch.find(c => c.type === 4 && c.id === ch.find(x => x.id === state.channels.poe)?.parent_id) || ch.find(c => c.type === 4 && c.name === POE);
+  if (cat && cat.name !== POE) await step('Đổi tên danh mục Path of Exile', () => discord('PATCH', `/channels/${cat.id}`, { name: POE }));
+  cat ||= await discord('POST', `/guilds/${g}/channels`, { name: POE, type: 4 });
   for (const [id, name, topic] of [['poe', '🔱°league°poe-1🔱', 'Bản tin tự động Path of Exile'], ['poe2', '🔱°league°poe-2🔱', 'Bản tin tự động Path of Exile 2']]) {
     if (state.channels[id] && ch.some(c => c.id === state.channels[id])) continue;
     const c = await discord('POST', `/guilds/${g}/channels`, { name, topic, type: 0, parent_id: cat.id, permission_overwrites: [
