@@ -1,0 +1,10 @@
+{
+  "guildId": "819541083003420682",
+  "maxPostsPerSourcePerRun": 3,
+  "games": {
+    "d3":   { "name": "DIABLO III",       "color": "FF7A18", "ansi": 33, "channelId": "1499012530159353856", "farewell": "Hẹn gặp lại các Nephalem ở New Tristram!" },
+    "d4":   { "name": "DIABLO IV",        "color": "C8102E", "ansi": 31, "channelId": "819545523068600341",  "farewell": "Hẹn gặp lại các Wanderer ở Sanctuary!" },
+    "poe":  { "name": "PATH OF EXILE",    "color": "D9A441", "ansi": 33, "channelId": "", "farewell": "Still sane, Exile?" },
+    "poe2": { "name": "PATH OF EXILE 2",  "color": "3FA7A0", "ansi": 36, "channelId": "", "farewell": "Hẹn gặp lại các Exile ở Wraeclast!" }
+  }
+}
