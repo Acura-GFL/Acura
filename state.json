@@ -45,6 +45,20 @@
    "pathofexile210fullreleaseishere",
    "pathofexile2referafriend",
    "pathofexile2fullreleasemysterybox"
+  ],
+  "d3": [
+   "24322562",
+   "24315748",
+   "24297204",
+   "24301509",
+   "24297203",
+   "24301510",
+   "24293056",
+   "24287549",
+   "24262572",
+   "24247149",
+   "24243442",
+   "24246200"
   ]
  },
  "channels": {
@@ -55,5 +69,28 @@
   "819544808737210429": "Community",
   "1518537181319135242": "Diablo 3",
   "1518537644789993482": "Diablo 4"
+ },
+ "redo": {
+  "d4": [
+   {
+    "key": "24322563"
+   }
+  ],
+  "poe": [
+   {
+    "key": "improvementstocoreitemdrops"
+   }
+  ],
+  "poe2": [
+   {
+    "key": "happyholidaysgetafreeconquerorsofwraeclastmysterybox"
+   }
+  ],
+  "d3": [
+   {
+    "key": "24322562",
+    "msg": "1587493936048513045"
+   }
+  ]
  }
 }
