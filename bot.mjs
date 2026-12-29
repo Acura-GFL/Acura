@@ -26,9 +26,12 @@ async function discord(method, path, body) {
   throw new Error('Discord đang quá tải, lần chạy sau sẽ thử lại.');
 }
 
+// Tin từng phải đăng bằng tiếng Anh, chờ Gemini hoạt động để sửa lại.
+const redoKeys = g => (state.redo?.[g] || []).map(r => r.key);
+
 // ---------- Nguồn tin ----------
 async function blizzard(game, product) {
-  const seen = state.seen[game], out = [];
+  const seen = state.seen[game]?.filter(k => !redoKeys(game).includes(k)), out = [];
   const links = L.feedLinks(await get(`https://news.blizzard.com/en-us/feed/${game === 'd3' ? 'diablo-3' : 'diablo-4'}`)).slice(0, 12);
   if (!links.length) throw new Error('Trang Blizzard đổi cấu trúc, không đọc được danh sách bài.');
   let patchDone = false;
@@ -77,7 +80,7 @@ async function gemini(item) {
   const api = 'https://generativelanguage.googleapis.com/v1beta', h = { 'x-goog-api-key': GEM, 'Content-Type': 'application/json' };
   if (!models) {
     const r = await fetch(api + '/models?pageSize=1000', { headers: h });
-    if (!r.ok) throw new Error('Gemini từ chối khóa API: HTTP ' + r.status);
+    if (!r.ok) throw new Error(`Gemini từ chối khóa API (secret có ${GEM.length} ký tự): HTTP ${r.status} ${((await r.json().catch(() => 0))?.error?.message || '').replaceAll(GEM, '***').slice(0, 150)}`);
     models = (await r.json()).models.map(m => m.name.replace('models/', '')).filter(n => /^gemini-[\d.]+-flash(-lite)?$/.test(n))
       .sort((a, b) => parseFloat(b.slice(7)) - parseFloat(a.slice(7)) || a.length - b.length);
   }
@@ -98,7 +101,7 @@ async function gemini(item) {
 }
 async function summarize(item) {
   if (GEM) try { return await gemini(item); } catch (e) { warn(e.message + ' → dùng bản trích tiếng Anh.'); }
-  return L.plainSummary(item);
+  return { ...L.plainSummary(item), english: true };
 }
 
 // ---------- Icon ----------
@@ -111,14 +114,29 @@ async function emojis(upload) {
   return map;
 }
 
+async function redo(id, items, game, channel, emoji) {
+  const left = [];
+  for (const r of state.redo[id] || []) {
+    const it = items.find(i => i.key === r.key); if (!it) continue;
+    const sum = await summarize(it); if (sum.english) { left.push(r); continue; }
+    try {
+      r.msg ||= (await discord('GET', `/channels/${channel}/messages?limit=20`)).find(m => m.author.bot && m.embeds[0]?.description?.includes(it.url))?.id;
+      if (r.msg) { await discord('PATCH', `/channels/${channel}/messages/${r.msg}`, L.buildMessage(it, sum, game, emoji)); console.log(`${game.name}: đã chuyển sang tiếng Việt "${it.title}"`); }
+    } catch (e) { warn(`${game.name}: chưa sửa được tin cũ. ${e.message}`); }
+  }
+  state.redo[id] = left;
+}
+
 // ---------- Bản tin ----------
 async function news() {
   const emoji = await emojis(true); let okCount = 0, failed = false;
+  state.redo ??= Object.fromEntries(Object.entries(state.seen).map(([g, s]) => [g, s.slice(0, 1).map(key => ({ key }))]));
   for (const [id, load] of Object.entries(SOURCES)) {
     const game = cfg.games[id], channel = game.channelId || state.channels[id];
     if (!channel) { console.log(`${game.name}: chưa có kênh, hãy chạy "1. Trang trí server".`); continue; }
     let items;
     try { items = await load(); okCount++; } catch (e) { warn(`${game.name}: ${e.message}`); continue; }
+    if (GEM && redoKeys(id).length) { await redo(id, items, game, channel, emoji); save(); }
     const first = !state.seen[id], seen = state.seen[id] || [];
     let fresh = items.filter(i => !seen.includes(i.key) && !i.skip);
     // Lần đầu: chỉ đăng 1 tin mới nhất, các tin cũ hơn được đánh dấu đã biết.
@@ -127,7 +145,8 @@ async function news() {
     const sent = [];
     try {
       for (const it of fresh.reverse()) {
-        await discord('POST', `/channels/${channel}/messages`, L.buildMessage(it, await summarize(it), game, emoji));
+        const sum = await summarize(it), m = await discord('POST', `/channels/${channel}/messages`, L.buildMessage(it, sum, game, emoji));
+        if (sum.english) (state.redo[id] ??= []).push({ key: it.key, msg: m.id });
         sent.push(it.key); console.log(`${game.name}: đã đăng "${it.title}"`); await sleep(1200);
       }
       state.seen[id] = [...new Set([...items.map(i => i.key).filter(k => !later.includes(k)), ...seen])].slice(0, 300);
