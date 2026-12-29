@@ -4,7 +4,8 @@ import * as L from './lib.mjs';
 const cfg = JSON.parse(fs.readFileSync('config.json', 'utf8'));
 const state = JSON.parse(fs.readFileSync('state.json', 'utf8'));
 const save = () => fs.writeFileSync('state.json', JSON.stringify(state, null, 1));
-const TOKEN = (process.env.DISCORD_TOKEN || '').trim(), GEM = (process.env.GEMINI_API_KEY || '').trim();
+const secret = v => (v || '').replace(/^\s*Bot\s+/i, '').replace(/[\s"'`]/g, '');
+const TOKEN = secret(process.env.DISCORD_TOKEN), GEM = secret(process.env.GEMINI_API_KEY);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const warn = m => console.log('::warning::' + m);
 
@@ -174,5 +175,15 @@ async function undo() {
 }
 
 if (!TOKEN) { console.log('::error::Chưa có secret DISCORD_TOKEN.'); process.exit(1); }
+// Chỉ mô tả dạng của mã, không bao giờ in mã.
+async function checkSecrets() {
+  const APP = '1587486514831556792', p = TOKEN.split('.'), owner = Buffer.from(p[0], 'base64').toString();
+  if (p.length !== 3) return `Mã trong secret Discord không phải bot token: có ${TOKEN.length} ký tự và ${p.length - 1} dấu chấm (token đúng có 2 dấu chấm)` + (/^AIza|^AQ\./.test(TOKEN) ? '. Có vẻ là khóa Gemini.' : /^\d{15,20}$/.test(TOKEN) ? '. Có vẻ là Application ID.' : /^[0-9a-f]{64}$/.test(TOKEN) ? '. Có vẻ là Public Key.' : TOKEN.length === 32 ? '. Có vẻ là Client Secret.' : '.');
+  if (/^\d{15,20}$/.test(owner) && owner !== APP) return 'Token này của một ứng dụng Discord khác, không phải Horadric Herald.';
+  const r = await fetch('https://discord.com/api/v10/users/@me', { headers: { Authorization: 'Bot ' + TOKEN, 'User-Agent': 'DiscordBot (https://github.com, 1.0)' } });
+  if (r.status === 401) return `Token đúng dạng (${TOKEN.length} ký tự) nhưng đã hết hiệu lực hoặc chép thiếu. Bấm Reset Token và chép mã mới nhất.`;
+}
+const bad = await checkSecrets();
+if (bad) { console.log('::error::' + bad); process.exit(1); }
 if (!GEM) warn('Chưa có GEMINI_API_KEY: bản tin sẽ là trích đoạn tiếng Anh.');
 try { await ({ news, setup, undo })[process.argv[2]](); } catch (e) { console.log('::error::' + e.message); process.exitCode = 1; } finally { save(); }
