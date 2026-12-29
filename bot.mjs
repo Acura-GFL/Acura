@@ -1,4 +1,4 @@
-// Chạy: node bot.mjs news | setup | undo
+// Chạy: node bot.mjs news | setup | undo | season | ping
 import fs from 'node:fs';
 import * as L from './lib.mjs';
 const cfg = JSON.parse(fs.readFileSync('config.json', 'utf8'));
@@ -190,6 +190,38 @@ async function setup() {
   }
   console.log('Trang trí xong.');
 }
+// ---------- Bài mùa mới (mua-moi.json) ----------
+const readPosts = () => JSON.parse(fs.readFileSync('mua-moi.json', 'utf8'));
+async function season() {
+  const emoji = await emojis(true); state.season ??= {};
+  for (const [id, p] of Object.entries(readPosts())) {
+    const ch = cfg.games[id].channelId || state.channels[id], old = state.season[id], msg = L.buildMessage(p, p, cfg.games[id], emoji);
+    try {
+      if (old?.title === p.title) await discord('PATCH', `/channels/${ch}/messages/${old.msg}`, msg);
+      else state.season[id] = { title: p.title, msg: (await discord('POST', `/channels/${ch}/messages`, msg)).id };
+      console.log(`${cfg.games[id].name}: đã đăng ${p.title}`); save();
+    } catch (e) { console.log(`::error::${cfg.games[id].name}: ${e.message}`); process.exitCode = 1; }
+  }
+}
+// Chỉ tag @everyone một lần cho mỗi bộ bài, và chỉ khi bot có quyền (nếu không Discord sẽ không báo ai).
+async function ping() {
+  const g = cfg.guildId, ch = cfg.generalChannelId, posts = readPosts(), sig = Object.values(posts).map(p => p.title).join('|');
+  if (state.pinged === sig) return console.log('Đã báo @everyone cho các mùa này rồi, không báo lại.');
+  const miss = Object.keys(posts).filter(id => state.season?.[id]?.title !== posts[id].title);
+  if (miss.length) throw new Error('Chưa đăng đủ bài mùa mới: ' + miss.join(', '));
+  const me = await discord('GET', '/users/@me'), mem = await discord('GET', `/guilds/${g}/members/${me.id}`);
+  const chan = await discord('GET', `/channels/${ch}`), roles = await discord('GET', `/guilds/${g}/roles`), ow = chan.permission_overwrites || [];
+  let p = roles.filter(r => r.id === g || mem.roles.includes(r.id)).reduce((a, r) => a | BigInt(r.permissions), 0n);
+  if (!(p & 8n)) {
+    const ap = l => { let a = 0n, d = 0n; for (const o of l) { a |= BigInt(o.allow); d |= BigInt(o.deny); } p = (p & ~d) | a; };
+    ap(ow.filter(o => o.id === g)); ap(ow.filter(o => mem.roles.includes(o.id))); ap(ow.filter(o => o.id === me.id));
+    if (!(p & 131072n)) throw new Error('Bot chưa có quyền "Mention @everyone, @here, and All Roles". Chưa gửi thông báo.');
+  }
+  const emoji = await emojis(false), e = n => `<:gfl_${n}:${emoji[n]}>`;
+  const lines = Object.entries(posts).map(([id, x]) => `> ${e(x.icon)} **${cfg.games[id].name}:** ${x.titleVi}\n> <#${cfg.games[id].channelId || state.channels[id]}>`).join('\n');
+  await discord('POST', `/channels/${ch}/messages`, { content: `@everyone\n# ${e('hotfix')} MÙA MỚI ĐÃ MỞ, VÀO SĂN ĐỒ THÔI!\n${lines}\n\n**Bấm vào tên kênh để xem tóm tắt chi tiết.**`, allowed_mentions: { parse: ['everyone'] } });
+  state.pinged = sig; save(); console.log('Đã báo @everyone.');
+}
 async function undo() {
   for (const [id, name] of Object.entries(state.oldNames)) { await discord('PATCH', `/channels/${id}`, { name }); delete state.oldNames[id]; save(); console.log('Trả lại tên: ' + name); }
 }
@@ -206,4 +238,4 @@ async function checkSecrets() {
 const bad = await checkSecrets();
 if (bad) { console.log('::error::' + bad); process.exit(1); }
 if (!GEM) warn('Chưa có GEMINI_API_KEY: bản tin sẽ là trích đoạn tiếng Anh.');
-try { await ({ news, setup, undo })[process.argv[2]](); } catch (e) { console.log('::error::' + e.message); process.exitCode = 1; } finally { save(); }
+try { await ({ news, setup, undo, season, ping })[process.argv[2]](); } catch (e) { console.log('::error::' + e.message); process.exitCode = 1; } finally { save(); }

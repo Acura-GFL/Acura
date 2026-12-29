@@ -1,0 +1,75 @@
+{
+ "d3": {"title":"Season 41: Eternal Conflict","url":"https://news.blizzard.com/en-us/article/24315748/season-41-eternal-conflict","image":"https://bnetcmsus-a.akamaihd.net/cms/blog_header/ae/AEYL7XUCRH8W1795636053552.png",
+  "icon":"season","titleVi":"Season 41: Eternal Conflict","lead":"Mùa của chuỗi hạ gục: giết càng nhiều, càng nhanh và càng mạnh",
+  "sections":[
+   {"icon":"buff","title":"Pandemonium","items":[
+    {"icon":"buff","key":"Cộng dồn","text":"tối đa 1000 stack, cho 50% tốc độ di chuyển và 100% sát thương"},
+    {"icon":"sorcerer","key":"30 mạng","text":"Frost Nova đóng băng diện rộng"},
+    {"icon":"reward","key":"200 mạng","text":"rương báu rơi từ trên trời"},
+    {"icon":"hotfix","key":"400 mạng","text":"mưa thiên thạch"},
+    {"icon":"holy","key":"500 mạng","text":"thiên thần xuống chiến đấu cùng bạn"}]},
+   {"icon":"item","title":"Set từ Haedrig’s Gift","items":[
+    {"icon":"barbarian","key":"Barbarian","text":"Might of the Earth"},
+    {"icon":"holy","key":"Crusader","text":"Thorns of the Invoker"},
+    {"icon":"rogue","key":"Demon Hunter","text":"The Shadow’s Mantle"},
+    {"icon":"class","key":"Monk","text":"Monkey King’s Garb"},
+    {"icon":"necromancer","key":"Necromancer","text":"Grace of Inarius"},
+    {"icon":"druid","key":"Witch Doctor","text":"Raiment of the Jade Harvester"},
+    {"icon":"sorcerer","key":"Wizard","text":"Firebird’s Finery"}]},
+   {"icon":"reward","title":"Phần thưởng","items":[
+    {"icon":"reward","key":"Stash tab","text":"thêm 1 ngăn khi xong bậc Conqueror, tối đa 5 ngăn"},
+    {"icon":"event","key":"Cuối hành trình","text":"pet Quoth và portrait Mad King’s Favor"}]}],
+  "times":[{"label":"Bắt đầu (máy chủ châu Á)","local":"2026-12-18T08:00","tz":"UTC"}]},
+ "d4": {"title":"Season of Tyrael’s Gambit","url":"https://news.blizzard.com/en-us/article/24316979/advance-the-war-against-death-in-season-of-tyraels-gambit","image":"https://bnetcmsus-a.akamaihd.net/cms/blog_header/1k/1KLZEFXVW6CI1795030855065.png",
+  "icon":"season","titleVi":"Season 16: Tyrael’s Gambit","lead":"Sát cánh cùng Tyrael chống giáo phái tử thần Úllo Sar",
+  "sections":[
+   {"icon":"boss","title":"Boss mới","items":[
+    {"icon":"boss","key":"Corrupted Reaper + Fractured Reaper","text":"cặp Lair Boss ở Zarbinzet, nguồn Mythic Unique rất tốt ở Torment cao"},
+    {"icon":"dungeon","key":"Prime Evil Council","text":"ở lại vĩnh viễn tại Uber Tristram, mở rương cần Wirt’s Lucky Coin"}]},
+   {"icon":"system","title":"War Plans làm mới","items":[
+    {"icon":"system","key":"War Plans Tactics","text":"tăng tỷ lệ gặp hoạt động và phần thưởng bạn thích (cần Lord of Hatred)"},
+    {"icon":"quest","key":"Tyrael’s Boons","text":"4 nhánh thưởng riêng của mùa, không cần bản mở rộng"}]},
+   {"icon":"item","title":"Horadric Items","items":[
+    {"icon":"gem","key":"Trang sức","text":"tính thêm 1 món cho một bộ Talisman cụ thể"},
+    {"icon":"item","key":"Vũ khí và giáp","text":"thêm hiệu ứng khi có bonus 2 món của bộ Talisman tương ứng"}]},
+   {"icon":"dungeon","title":"Helltide","items":[
+    {"icon":"time","key":"Luôn có Helltide","text":"hai khu mở lệch nhau 30 phút"},
+    {"icon":"orb","key":"Aberrant Cinders","text":"không mất khi hết Helltide, mang tối đa 5.000"}]},
+   {"icon":"reward","title":"Season Rank","items":[
+    {"icon":"reward","key":"Phần thưởng","text":"tối đa 11 Skill Point, 42 Paragon Point, 13 Resplendent Spark và 5 Mythic Unique Cache"}]}],
+  "times":[{"label":"Bắt đầu","local":"2026-12-01T09:30","tz":"PT"}]},
+ "poe": {"title":"Covens of Umbra","url":"https://www.pathofexile.com/covens","image":"https://clan.akamai.steamstatic.com/images/5193306/841ab58d1a52e037755808297b409ad34c49592a.png",
+  "icon":"league","titleVi":"League 3.30: Covens of Umbra","lead":"Phá nghi lễ của các phù thủy và ngăn Coven Queen nhấn chìm thế giới trong bóng tối",
+  "sections":[
+   {"icon":"necromancer","title":"Cơ chế league","items":[
+    {"icon":"quest","key":"Fates","text":"hạ covenite rồi chọn Fate cho boss khu vực: khó hơn, thưởng nhiều hơn"},
+    {"icon":"necromancer","key":"Wickerman","text":"gắn Viscera lấy từ boss đã cường hóa để nhận sức mạnh"},
+    {"icon":"boss","key":"Grim Fates","text":"cường hóa boss khó nhất Atlas để săn Pinnacle Boss Viscera"}]},
+   {"icon":"dungeon","title":"Endgame","items":[
+    {"icon":"system","key":"Threads of Creation","text":"thay hoàn toàn Scarab, đặt ngay trong Map Device"},
+    {"icon":"league","key":"Atlas Tree","text":"bố cục mới cùng hàng chục cụm passive mới"},
+    {"icon":"orb","key":"Loot","text":"thay đổi tận gốc cách rơi đồ, kèm Unique mới"}]},
+   {"icon":"event","title":"League cũ thay đổi","items":[
+    {"icon":"dungeon","key":"Mirage","text":"trở lại, có thể xuất hiện ngẫu nhiên trong map"},
+    {"icon":"boss","key":"Atziri","text":"chiếm Temple of Atzoatl, thay Vaal Omnitect"},
+    {"icon":"shop","key":"Gwennen","text":"có dịch vụ mới: đánh cược trên chính món đồ của bạn"}]}],
+  "times":[{"label":"Ra mắt","local":"2026-11-13T11:00","tz":"PST"}]},
+ "poe2": {"title":"Conquerors of Wraeclast","url":"https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643347683","image":"https://clan.akamai.steamstatic.com/images/44770983/abe1036fd947a6ac8d7d97230da6c08292cf57ee.png",
+  "icon":"league","titleVi":"PoE 2 bản 1.0: Conquerors of Wraeclast","lead":"Phát hành chính thức và miễn phí từ 11/12/2026 (giờ PST), kèm league xây quân và công thành",
+  "sections":[
+   {"icon":"event","title":"League mới","items":[
+    {"icon":"class","key":"Dựng quân đội","text":"theo Varek chiêu mộ lính, hơn 70 địa điểm mới để khám phá"},
+    {"icon":"dungeon","key":"Công thành","text":"chiếm lâu đài để lấy nguyên liệu rèn lại trang bị"},
+    {"icon":"event","key":"3 phe","text":"cùng phe của mình tranh lâu đài với các phe khác"},
+    {"icon":"boss","key":"Blood Lord","text":"cốt truyện endgame mới, ngăn hắn thức tỉnh"}]},
+   {"icon":"class","title":"Class mới","items":[
+    {"icon":"rogue","key":"Shadow","text":"tàng hình, dao găm và bẫy; Ascendancy: Assassin, Infiltrator"},
+    {"icon":"item","key":"Duelist","text":"kiếm và các thế đứng; Ascendancy: Knight, Master-at-Arms"}]},
+   {"icon":"quest","title":"Nội dung bản 1.0","items":[
+    {"icon":"quest","key":"Act 5 và 6","text":"24 khu vực và 18 boss mới, hoàn tất cốt truyện"},
+    {"icon":"item","key":"Unique","text":"hơn 40 món mới, làm lại hơn 70 món cũ"},
+    {"icon":"system","key":"Passive Tree","text":"thêm hàng trăm chỉ số, Jewel Socket chuyển vào trong cụm"}]},
+   {"icon":"reward","title":"Phần thưởng","items":[
+    {"icon":"reward","key":"8 thử thách league","text":"hoàn thành để nhận cosmetic độc quyền"}]}],
+  "times":[]}
+}

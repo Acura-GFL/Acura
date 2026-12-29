@@ -1,5 +1,6 @@
 {
   "guildId": "819541083003420682",
+  "generalChannelId": "819541083003420686",
   "maxPostsPerSourcePerRun": 3,
   "games": {
     "d3":   { "name": "DIABLO III",       "color": "FF7A18", "ansi": 33, "channelId": "1499012530159353856", "farewell": "Hẹn gặp lại các Nephalem ở New Tristram!" },
