@@ -234,24 +234,27 @@ async function season() {
     } catch (e) { console.log(`::error::${cfg.games[id].name}: ${e.message}`); process.exitCode = 1; }
   }
 }
-// Chỉ tag @everyone một lần cho mỗi bộ bài, và chỉ khi bot có quyền (nếu không Discord sẽ không báo ai).
+// Tag @everyone một lần ở mỗi kênh, trả lời ngay dưới bài mùa mới. Chỉ gửi khi bot có quyền (nếu không Discord sẽ không báo ai).
 async function ping() {
-  const g = cfg.guildId, ch = cfg.generalChannelId, posts = readPosts(), sig = Object.values(posts).map(p => p.title).join('|');
-  if (state.pinged === sig) return console.log('Đã báo @everyone cho các mùa này rồi, không báo lại.');
-  const miss = Object.keys(posts).filter(id => state.season?.[id]?.title !== posts[id].title);
-  if (miss.length) throw new Error('Chưa đăng đủ bài mùa mới: ' + miss.join(', '));
-  const me = await discord('GET', '/users/@me'), mem = await discord('GET', `/guilds/${g}/members/${me.id}`);
-  const chan = await discord('GET', `/channels/${ch}`), roles = await discord('GET', `/guilds/${g}/roles`), ow = chan.permission_overwrites || [];
-  let p = roles.filter(r => r.id === g || mem.roles.includes(r.id)).reduce((a, r) => a | BigInt(r.permissions), 0n);
-  if (!(p & 8n)) {
-    const ap = l => { let a = 0n, d = 0n; for (const o of l) { a |= BigInt(o.allow); d |= BigInt(o.deny); } p = (p & ~d) | a; };
-    ap(ow.filter(o => o.id === g)); ap(ow.filter(o => mem.roles.includes(o.id))); ap(ow.filter(o => o.id === me.id));
-    if (!(p & 131072n)) throw new Error('Bot chưa có quyền "Mention @everyone, @here, and All Roles". Chưa gửi thông báo.');
+  const g = cfg.guildId, posts = readPosts(), me = await discord('GET', '/users/@me');
+  const mem = await discord('GET', `/guilds/${g}/members/${me.id}`), roles = await discord('GET', `/guilds/${g}/roles`), emoji = await emojis(false);
+  if (typeof state.pinged !== 'object') state.pinged = {};
+  for (const [id, x] of Object.entries(posts)) {
+    const name = cfg.games[id].name, ch = cfg.games[id].channelId || state.channels[id], post = state.season?.[id];
+    try {
+      if (state.pinged[id] === x.title) { console.log(`::notice::${name}: đã tag trước đó, không tag lại.`); continue; }
+      if (post?.title !== x.title) throw new Error('chưa đăng bài mùa mới.');
+      const ow = (await discord('GET', `/channels/${ch}`)).permission_overwrites || [];
+      let p = roles.filter(r => r.id === g || mem.roles.includes(r.id)).reduce((a, r) => a | BigInt(r.permissions), 0n);
+      if (!(p & 8n)) {
+        const ap = l => { let a = 0n, d = 0n; for (const o of l) { a |= BigInt(o.allow); d |= BigInt(o.deny); } p = (p & ~d) | a; };
+        ap(ow.filter(o => o.id === g)); ap(ow.filter(o => mem.roles.includes(o.id))); ap(ow.filter(o => o.id === me.id));
+        if (!(p & 131072n)) throw new Error('bot chưa có quyền "Mention @everyone, @here, and All Roles". Chưa tag.');
+      }
+      await discord('POST', `/channels/${ch}/messages`, { content: `@everyone\n## <:gfl_${x.icon}:${emoji[x.icon]}> ${x.titleVi}\n**Tóm tắt mùa mới đã có, xem ngay bài phía trên!**`, message_reference: { message_id: post.msg, fail_if_not_exists: false }, allowed_mentions: { parse: ['everyone'] } });
+      state.pinged[id] = x.title; save(); console.log(`::notice::${name}: đã tag @everyone.`); await sleep(1000);
+    } catch (e) { console.log(`::error::${name}: ${e.message}`); process.exitCode = 1; }
   }
-  const emoji = await emojis(false), e = n => `<:gfl_${n}:${emoji[n]}>`;
-  const lines = Object.entries(posts).map(([id, x]) => `> ${e(x.icon)} **${cfg.games[id].name}:** ${x.titleVi}\n> <#${cfg.games[id].channelId || state.channels[id]}>`).join('\n');
-  await discord('POST', `/channels/${ch}/messages`, { content: `@everyone\n# ${e('hotfix')} MÙA MỚI ĐÃ MỞ, VÀO SĂN ĐỒ THÔI!\n${lines}\n\n**Bấm vào tên kênh để xem tóm tắt chi tiết.**`, allowed_mentions: { parse: ['everyone'] } });
-  state.pinged = sig; save(); console.log('Đã báo @everyone.');
 }
 async function undo() {
   for (const [id, name] of Object.entries(state.oldNames)) { await discord('PATCH', `/channels/${id}`, { name }); delete state.oldNames[id]; save(); console.log('Trả lại tên: ' + name); }
