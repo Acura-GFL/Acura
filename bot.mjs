@@ -163,6 +163,10 @@ async function setup() {
       { id: g, type: 0, deny: '2048' }, { id: me.id, type: 1, allow: String(1024 + 2048 + 16384) }] });
     state.channels[id] = c.id; save(); console.log('Tạo kênh: ' + name);
   }
+  for (const id of ['d3', 'd4']) {
+    try { await discord('PUT', `/channels/${cfg.games[id].channelId}/permissions/${me.id}`, { type: 1, allow: '19456', deny: '0' }); console.log(`${cfg.games[id].name}: bot đã có quyền gửi tin.`); }
+    catch (e) { warn(`${cfg.games[id].name}: chưa tự cấp được quyền gửi tin. ${e.message}`); }
+  }
   console.log('Trang trí xong.');
 }
 async function undo() {
