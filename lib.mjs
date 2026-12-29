@@ -56,13 +56,21 @@ export function toUnix(local, tz) {
 
 // Bỏ dòng có con số không xuất hiện trong bài gốc, để AI không thể bịa số liệu.
 const nums = s => (s.match(/\d+(?:[.,]\d+)*/g) || []).map(n => n.replace(/,/g, '.').replace(/^0+(?=\d)/, ''));
-export function verify(sum, source) {
-  const have = new Set(nums(source)), ok = s => nums(s || '').every(n => have.has(n));
+export function verify(sum, source, ref = Date.now()) {
+  const have = new Set(nums(source));
+  // "December 31" trong bài gốc có thể được viết thành 31/12.
+  'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').forEach((m, i) => { if (new RegExp(`\\b${m}[a-z]*\\.? \\d`, 'i').test(source)) have.add(String(i + 1)); });
+  const ok = s => nums(s || '').every(n => have.has(n));
   const icon = i => ICONS.includes(i) ? i : 'quest';
   const sections = (sum.sections || []).map(s => ({ icon: icon(s.icon), title: s.title,
     items: (s.items || []).filter(b => b.key && b.text && ok(b.key + ' ' + b.text)).map(b => ({ icon: icon(b.icon), key: b.key, text: b.text })) }))
     .filter(s => s.title && ok(s.title) && s.items.length);
-  const times = (sum.times || []).filter(t => {
+  // Bài không ghi năm: chọn năm gần ngày đăng nhất.
+  const year = l => {
+    const y = +l.slice(0, 4), at = n => Math.abs(Date.parse(n + l.slice(4, 10)) - ref), b = new Date(ref).getUTCFullYear();
+    return have.has(String(y)) ? l : [b - 1, b, b + 1].sort((p, q) => at(p) - at(q))[0] + l.slice(4);
+  };
+  const times = (sum.times || []).map(t => ({ ...t, local: /^\d{4}-/.test(t.local || '') ? year(t.local) : '' })).filter(t => {
     const m = /^\d{4}-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(t.local || '');
     if (!m || !have.has(String(+m[2]))) return false;
     const h = String((+m[3] % 12) || 12);

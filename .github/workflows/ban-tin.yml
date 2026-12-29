@@ -26,4 +26,4 @@ jobs:
           git config user.name gfl-bot
           git config user.email gfl-bot@users.noreply.github.com
           git add state.json
-          git diff --cached --quiet || (git commit -m "Cập nhật trạng thái" && git push)
+          git diff --cached --quiet || (git commit -m "Cập nhật trạng thái" && git pull --rebase && git push)

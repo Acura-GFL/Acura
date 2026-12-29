@@ -74,7 +74,7 @@ const PROMPT = `Bạn là biên tập viên tiếng Việt am hiểu Diablo và 
 - sections: 2-6 nhóm, mỗi nhóm 1-5 ý. key: từ khóa 1-5 từ. text: một câu ngắn, rõ, có số liệu cụ thể nếu bài có.
 - Ưu tiên thay đổi ảnh hưởng người chơi: phần thưởng, thời gian, cân bằng, tính năng mới. Bài ngắn thì tóm tắt ngắn, không kéo dài.
 - icon phải khớp nội dung từng ý: patch=bản vá, hotfix=vá nóng, fix=sửa lỗi, season=mùa giải, boss, event=sự kiện, reward=quà miễn phí, class=class chung, barbarian, necromancer (cả Witch), sorcerer (cả Wizard), druid, rogue (cả Demon Hunter), holy=Paladin/Crusader/Templar, warlock, item=trang bị/Unique, gem=ngọc/skill gem, orb=currency, quest=nhiệm vụ, dungeon=hầm ngục/map, buff=tăng sức mạnh, nerf=giảm sức mạnh, live=livestream, test=PTR/beta, time=thời hạn, shop=cửa hàng, league=league/expansion PoE, system=hệ thống/giao diện.
-- times: chỉ mốc có đủ ngày, giờ VÀ múi giờ trong bài. local dạng 2026-12-01T09:30 theo giờ ghi trong bài, tz là chữ viết tắt đúng như bài (PT, PST, UTC...). Không có thì để mảng rỗng.`;
+- times: chỉ mốc có đủ ngày, giờ VÀ múi giờ trong bài. local dạng 2026-12-01T09:30 theo giờ ghi trong bài, tz là chữ viết tắt đúng như bài (PT, PST, UTC...). Bài không ghi năm thì vẫn điền, dùng năm gần ngày hôm nay nhất. Không có thì để mảng rỗng.`;
 let models;
 async function gemini(item) {
   const api = 'https://generativelanguage.googleapis.com/v1beta', h = { 'x-goog-api-key': GEM, 'Content-Type': 'application/json' };
@@ -86,16 +86,17 @@ async function gemini(item) {
   }
   let last;
   for (const m of models.slice(0, 5)) {
+    const drop = () => { models = models.filter(x => x !== m); };
     try {
-      const r = await fetch(`${api}/models/${m}:generateContent`, { method: 'POST', headers: h, signal: AbortSignal.timeout(90000), body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: `${PROMPT}\n\nTIÊU ĐỀ: ${item.title}\n${item.date ? 'NGÀY ĐĂNG: ' + new Date(item.date).toISOString() + '\n' : ''}<bai_viet>\n${item.text.slice(0, 60000)}\n</bai_viet>` }] }],
+      const r = await fetch(`${api}/models/${m}:generateContent`, { method: 'POST', headers: h, signal: AbortSignal.timeout(45000), body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: `${PROMPT}\n\nHÔM NAY: ${new Date().toISOString().slice(0, 10)}\nTIÊU ĐỀ: ${item.title}\n${item.date ? 'NGÀY ĐĂNG: ' + new Date(item.date).toISOString() + '\n' : ''}<bai_viet>\n${item.text.slice(0, 60000)}\n</bai_viet>` }] }],
         generationConfig: { temperature: 0.3, responseMimeType: 'application/json', responseSchema: SCHEMA } }) });
-      if (!r.ok) { last = `${m}: HTTP ${r.status}`; continue; }
+      if (!r.ok) { last = `${m}: HTTP ${r.status}`; drop(); continue; }
       const parts = (await r.json()).candidates?.[0]?.content?.parts || [];
-      const v = L.verify(JSON.parse(parts.filter(p => !p.thought).map(p => p.text || '').join('')), item.title + '\n' + item.text);
+      const v = L.verify(JSON.parse(parts.filter(p => !p.thought).map(p => p.text || '').join('')), item.title + '\n' + item.text, item.date || Date.now());
       if (v.sections.length || v.lead) return v;
       last = m + ': kết quả rỗng';
-    } catch (e) { last = `${m}: ${e.message}`; }
+    } catch (e) { last = `${m}: ${e.message}`; if (e.name === 'TimeoutError') drop(); }
   }
   throw new Error('Gemini: ' + last);
 }
